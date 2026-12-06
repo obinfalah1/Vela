@@ -119,6 +119,7 @@ fun SettingsScreen(vm: MapViewModel, navController: androidx.navigation.NavHostC
                         SettingsSection.PERFORMANCE -> PerformanceSettingsScreen(onBack = toHub)
                         SettingsSection.DIAGNOSTICS -> DiagnosticsSettingsScreen(vm, onBack = toHub, onCloseSettings = close)
                         SettingsSection.ABOUT -> AboutSettingsScreen(vm, onBack = toHub)
+                        SettingsSection.CONNECT -> app.vela.connect.ConnectSettingsScreen(onBack = toHub) // Vela Connect (fork)
                     }
                 }
             }

@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "hkdf": {
+    "ikm": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+    "salt": "000102030405060708090a0b0c",
+    "info": "f0f1f2f3f4f5f6f7f8f9",
+    "length": 42,
+    "okm": "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+  },
+  "pairing": {
+    "phonePriv": "c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721",
+    "carPriv": "519b423d715f8b581f4fa8ee59f4771a5b44c8130b4e3eacca54a56dda72b464",
+    "sid": "0102030405060708",
+    "secret": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "phoneId": "00112233445566778899aabbccddeeff",
+    "carId": "ffeeddccbbaa99887766554433221100",
+    "phoneName": "Test iPhone",
+    "carName": "BYD Seal",
+    "phonePub": "0460fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb67903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d4462299",
+    "carPub": "041ccbe91c075fc7f4f033bfa248db8fccd3565de94bbfb12f3c59ff46c271bf83ce4014c68811f9a21a1fdb2c0e6113e06db7ca93b7404e78dc7ccd5ca89a4ca9",
+    "z": "874cc88baf56772eba61b4ccb240ed93d96f2345b346d0e7f9d58a3a555535d0",
+    "th": "f4ba478c91e552db37638186239effbc4c33ca52e2425345447583e9ce65672c",
+    "kConfCar": "3e864c6104f38308e9505940aecbe22df955b6d699ce8a845098ca535faaf289",
+    "kConfPhone": "c5a93ccd35f2481451075c70ee4497c7be394e04485d2b87d502c8b0617997ff",
+    "k": "0656002b2cd9d97d470c5086b14fa417f0d8350fbf2277c5f3ffd016a29664c7",
+    "macCar": "272fc616d7084288fb9a5a4033b7c1e60990ae4adbed8ddfb0f614a17b6cef4b",
+    "macPhone": "75fe33744a68476bc71f6b405e0be0bffd5024e4a1b5adf45c4cb5c3e86d1b66",
+    "pairHello": "010101020304050607080460fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb67903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d446229900112233445566778899aabbccddeeff0b54657374206950686f6e65",
+    "pairChallenge": "0102041ccbe91c075fc7f4f033bfa248db8fccd3565de94bbfb12f3c59ff46c271bf83ce4014c68811f9a21a1fdb2c0e6113e06db7ca93b7404e78dc7ccd5ca89a4ca9ffeeddccbbaa9988776655443322110008425944205365616c272fc616d7084288fb9a5a4033b7c1e60990ae4adbed8ddfb0f614a17b6cef4b",
+    "pairConfirm": "010375fe33744a68476bc71f6b405e0be0bffd5024e4a1b5adf45c4cb5c3e86d1b66",
+    "pairDone": "0104"
+  },
+  "qr": {
+    "valid": {
+      "text": "velaconnect://pair?v=1&s=AQIDBAUGBwg&t=ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8&e=1893456000&n=BYD%20Seal",
+      "sid": "0102030405060708",
+      "secret": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "expiry": 1893456000,
+      "carName": "BYD Seal"
+    },
+    "invalid": [
+      {
+        "text": "https://example.com/pair?v=1",
+        "error": "scheme"
+      },
+      {
+        "text": "velaconnect://pair?v=2&s=AQIDBAUGBwg&t=ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8&e=1893456000&n=X",
+        "error": "version"
+      },
+      {
+        "text": "velaconnect://pair?v=1&s=AQIDBA&t=ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8&e=1893456000&n=X",
+        "error": "field"
+      },
+      {
+        "text": "velaconnect://pair?v=1&s=AQIDBAUGBwg&t=ICEiIyQlJicoKSorLC0uLw&e=1893456000&n=X",
+        "error": "field"
+      },
+      {
+        "text": "velaconnect://pair?v=1&s=AQIDBAUGBwg&e=1893456000&n=X",
+        "error": "field"
+      },
+      {
+        "text": "velaconnect://pair?v=1&s=AQIDBAUGBwg&t=ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8&e=abc&n=X",
+        "error": "field"
+      },
+      {
+        "text": "velaconnect://pair?v=1&s=AQIDBAUGBwg&t=ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8&e=1000000000&n=X",
+        "error": "expired"
+      }
+    ]
+  },
+  "session": {
+    "k": "0656002b2cd9d97d470c5086b14fa417f0d8350fbf2277c5f3ffd016a29664c7",
+    "phoneId": "00112233445566778899aabbccddeeff",
+    "carId": "ffeeddccbbaa99887766554433221100",
+    "nonceP": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+    "nonceC": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecf",
+    "kP2C": "1506bd1f691cf258dd115c5fe2fce257b7a3737d5f476c9ecf76b521ca16fe62",
+    "kC2P": "dc53909237c1dc669b0d9b355bf79fc4c41909d4510d605a22b76c1ff5dc366e",
+    "kAuth": "b97baac90e67ee4bfeeee091d2bde0cfb55b10522d70a2336645e276568ce0c1",
+    "helloMac": "d23e938477222a859000863f55805556ce730c5cba71ba50b6b10455a4a19b17",
+    "hello": "011000112233445566778899aabbccddeeffa0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+    "helloAck": "0111c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd23e938477222a859000863f55805556ce730c5cba71ba50b6b10455a4a19b17"
+  },
+  "secure": {
+    "destination": {
+      "msgId": "0123456789abcdef0123456789abcdef",
+      "lat": 38.5449,
+      "lng": -121.7405,
+      "createdAtMs": 1765000000000,
+      "name": "Davis Food Co-op",
+      "address": "620 G St, Davis, CA 95616",
+      "plaintext": "010123456789abcdef0123456789abcdef404345bf487fcb92c05e6f645a1cac080000019af232b2000010446176697320466f6f6420436f2d6f70001936323020472053742c2044617669732c204341203935363136",
+      "counter": 1,
+      "message": "012000000001cb59e4baa933d5c6298c12a2af4a4665a6125e9e9e35385978b2857a1b8db659adf099a734357af5d1ef827365f1156b6567357e3451f8fd4fdfc83880c26e7ff94c7ae79aa896640ed220e53cd10e2f63d09c3aab3720ae043e497b45c610aa8ab31655f769"
+    },
+    "ping": {
+      "plaintext": "02",
+      "counter": 2,
+      "message": "0120000000026c532116a7e984dce588efcc73c908d3ed"
+    },
+    "ack": {
+      "msgId": "0123456789abcdef0123456789abcdef",
+      "state": 4,
+      "detail": "",
+      "plaintext": "810123456789abcdef0123456789abcdef040000",
+      "counter": 1,
+      "message": "0120000000010d14ba68c33586d0a1ba347a138f8d316402152b8fb2da5727459f4ddd001d04babbc84e"
+    },
+    "pong": {
+      "flags": 3,
+      "version": "0.5.3180-connect.1",
+      "plaintext": "820312302e352e333138302d636f6e6e6563742e31",
+      "counter": 2,
+      "message": "012000000002f600536764dc9d24222afbe58b522980b0dc71fd7cf148e1ca916ee77da77bcde18811571d"
+    }
+  },
+  "fragments": {
+    "message": "012000000001cb59e4baa933d5c6298c12a2af4a4665a6125e9e9e35385978b2857a1b8db659adf099a734357af5d1ef827365f1156b6567357e3451f8fd4fdfc83880c26e7ff94c7ae79aa896640ed220e53cd10e2f63d09c3aab3720ae043e497b45c610aa8ab31655f769",
+    "payload": 19,
+    "fragments": [
+      "80012000000001cb59e4baa933d5c6298c12a2af",
+      "014a4665a6125e9e9e35385978b2857a1b8db659",
+      "02adf099a734357af5d1ef827365f1156b656735",
+      "037e3451f8fd4fdfc83880c26e7ff94c7ae79aa8",
+      "0496640ed220e53cd10e2f63d09c3aab3720ae04",
+      "453e497b45c610aa8ab31655f769"
+    ]
+  }
+}

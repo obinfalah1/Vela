@@ -14,6 +14,17 @@
     <!-- Keeps voice/region/update downloads alive in the background (DownloadService, issue #212). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Vela Connect (fork): the BLE receiver for destinations from the paired iPhone
+         (app/vela/connect). Advertise + connect on Android 12+, the legacy pair below that;
+         a connectedDevice foreground service that also starts after the car boots; and
+         "display over other apps", which lets Vela come to the front when a destination
+         arrives (Android 10+ background activity start rules). -->
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <!-- The drive as an Android 16 live update: the status bar chip and the lock screen bar
          (issue #595). Normal permission with an app op, so the user can turn the promotion off
          in the app's notification settings and the drive falls back to an ordinary card. -->
@@ -251,6 +262,21 @@
             android:name="android.telephony.PROPERTY_SATELLITE_DATA_OPTIMIZED"
             android:value="${applicationId}" />
 
+        <!-- Vela Connect (fork) -->
+        <service
+            android:name=".connect.ConnectService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+        <receiver
+            android:name=".connect.ConnectBootReceiver"
+            android:exported="true"
+            android:directBootAware="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

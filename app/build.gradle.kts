@@ -29,7 +29,7 @@ android {
         // experiment (2026-09-22, ROADMAP "A Google Play listing") sideloads Vela under the id of
         // an app the account once installed from Play, to learn whether Android Auto's check is
         // Play's library record alone or also the signing certificate. Never a shipped path.
-        applicationId = (project.findProperty("appId") as String?)?.takeIf { it.isNotBlank() } ?: "app.vela"
+        applicationId = (project.findProperty("appId") as String?)?.takeIf { it.isNotBlank() } ?: "app.vela.connect" // Vela Connect fork: installs beside the original Vela
         minSdk = 26
         targetSdk = 35
         // Overridable from CI: -PappVersionCode / -PappVersionName (ci.yml derives them from the
@@ -252,6 +252,8 @@ dependencies {
     implementation(files("libs/sherpa-onnx-1.13.3.aar"))
     // Extracts the Kokoro model's .tar.bz2 at download time (Android has no built-in bzip2/tar).
     implementation("org.apache.commons:commons-compress:1.28.0")
+    // Vela Connect (fork): the pairing QR code (MIT, pure Java, no Google code).
+    implementation("io.nayuki:qrcodegen:1.8.0")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.webkit)
