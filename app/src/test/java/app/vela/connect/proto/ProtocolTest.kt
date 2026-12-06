@@ -167,6 +167,21 @@ class ProtocolTest {
         assertEquals(AckState.NAV_STARTED, e.lastState(dest.idHex)!!.first)
     }
 
+    @Test fun aNewHelloOnAnOpenLinkStartsAFreshSession() {
+        now = v.getJSONObject("secure").getJSONObject("destination").getLong("createdAtMs")
+        val store = MemStore(PairedPhone(hx(sv, "phoneId"), "p", hx(sv, "carId"), hx(sv, "k"), 0))
+        val e = CarEngine(store, QueueRandom(ByteArray(16) { 0x11 }, hx(sv, "nonceC")), { now })
+        val c = e.connection()
+        // first session (the app holding the link), with another nonceC
+        assertTrue(Msg.decode(sends(c.onMessage(Msg.Hello(hx(sv, "phoneId"), ByteArray(16) { 0x22 }).encode())).single()) is Msg.HelloAck)
+        // second HELLO on the same link (the share sheet): the vector session, counters from 1
+        assertEquals(sv.getString("helloAck"), Hex.of(sends(c.onMessage(hx(sv, "hello"))).single()))
+        val out = c.onMessage(hx(v.getJSONObject("secure").getJSONObject("destination"), "message"))
+        assertTrue(out.any { it is CarEngine.Out.Destination })
+        // an unknown phone still cannot take over an open link
+        assertEquals(ErrorCode.UNAUTHORIZED, error(c.onMessage(Msg.Hello(ByteArray(16) { 5 }, ByteArray(16)).encode())))
+    }
+
     @Test fun replayedCounterIsRejected() {
         now = v.getJSONObject("secure").getJSONObject("destination").getLong("createdAtMs")
         val (_, c) = sessionEngine()
