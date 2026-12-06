@@ -38,9 +38,11 @@ enum class ErrorCode(val code: Int) {
 
 enum class AckState(val code: Int) {
     RECEIVED(1), VALIDATED(2), ROUTE_STARTED(3), NAV_STARTED(4), ROUTE_FAILED(5), UNAUTHORIZED(6),
-    INVALID(7), NEEDS_TAP(8), SHOWN(9);
+    INVALID(7), NEEDS_TAP(8), SHOWN(9),
+    /** Given to the car's Vela app, which could not confirm guidance itself (protocol 1.1). */
+    HANDED_OFF(10);
     /** No later state follows this one. */
-    val final: Boolean get() = this in setOf(NAV_STARTED, ROUTE_FAILED, UNAUTHORIZED, INVALID, NEEDS_TAP, SHOWN)
+    val final: Boolean get() = this in setOf(NAV_STARTED, ROUTE_FAILED, UNAUTHORIZED, INVALID, NEEDS_TAP, SHOWN, HANDED_OFF)
     companion object { fun of(c: Int) = entries.firstOrNull { it.code == c } }
 }
 
