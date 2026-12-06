@@ -26,7 +26,8 @@ object ConnectNavigator {
         fun report(state: AckState, detail: String = "") {
             if (finalState != null) return
             if (state.final) finalState = state
-            ConnectLog.i("destination ${dest.idHex.take(8)}: ${state.name}${if (detail.isNotEmpty()) " ($detail)" else ""}")
+            // The detail can carry a routing error's text; the log keeps the state only.
+            ConnectLog.i("destination ${dest.idHex.take(8)}: ${state.name}")
             ConnectPrefs.setLast(ConnectRuntime.app, label(dest), state.name, System.currentTimeMillis())
             reportFn(state, detail)
         }
