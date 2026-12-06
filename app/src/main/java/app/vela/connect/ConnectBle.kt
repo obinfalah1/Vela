@@ -137,8 +137,10 @@ class ConnectBle(private val context: Context, private val engine: CarEngine, pr
             ConnectLog.i("ble: no advertiser"); return
         }
         val settings = AdvertiseSettings.Builder()
-            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
-            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
+            // Low latency (about every 100 ms) so the iPhone finds the car within a fraction of a
+            // second; the head unit runs on car power, and it stops advertising once linked.
+            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
+            .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_HIGH)
             .setConnectable(true).setTimeout(0).build()
         val data = AdvertiseData.Builder().addServiceUuid(ParcelUuid(SERVICE)).setIncludeDeviceName(false).setIncludeTxPowerLevel(false).build()
         runCatching { adv.startAdvertising(settings, data, advCallback) }

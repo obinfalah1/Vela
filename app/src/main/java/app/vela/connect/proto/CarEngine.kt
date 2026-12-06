@@ -117,9 +117,13 @@ class CarEngine(
             }
             if (!enabled()) return fail(ErrorCode.DISABLED, "Vela Connect is off")
             return when (msg) {
-                is Msg.PairHello -> if (state == State.START) pairHello(msg) else fail(ErrorCode.MALFORMED, "pair hello out of order")
+                // Pairing may also start on a link that holds a session (the iPhone app keeps one);
+                // it still needs the open pairing window and the QR secret.
+                is Msg.PairHello -> if (state == State.START || state == State.SESSION) pairHello(msg) else fail(ErrorCode.MALFORMED, "pair hello out of order")
                 is Msg.PairConfirm -> if (state == State.PAIR_SENT) pairConfirm(msg) else fail(ErrorCode.MALFORMED, "pair confirm out of order")
-                is Msg.Hello -> if (state == State.START || state == State.WAIT_HELLO_AFTER_PAIR) hello(msg) else fail(ErrorCode.MALFORMED, "hello out of order")
+                // A new HELLO on an open link starts a fresh session (new nonces, keys and counters):
+                // the iPhone app can hold the link while its share sheet runs its own session on it.
+                is Msg.Hello -> if (state == State.START || state == State.WAIT_HELLO_AFTER_PAIR || state == State.SESSION) hello(msg) else fail(ErrorCode.MALFORMED, "hello out of order")
                 is Msg.Secure -> if (state == State.SESSION) secure(msg) else fail(ErrorCode.UNAUTHORIZED, "secure before hello")
                 else -> fail(ErrorCode.MALFORMED, "unexpected ${msg::class.simpleName}")
             }
