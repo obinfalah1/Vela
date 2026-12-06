@@ -43,6 +43,7 @@ object ConnectRuntime {
             ConnectStore(app), carName = { ConnectPrefs.carName(app) }, enabled = { ConnectPrefs.enabled(app) },
             log = { ConnectLog.i("protocol: $it") },
         )
+        DebugInject.register(app)
         if (ConnectPrefs.enabled(app)) ConnectService.start(app)
     }
 
