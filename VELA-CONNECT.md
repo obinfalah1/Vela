@@ -42,7 +42,7 @@ and `InteropCar.kt` (stdin/stdout harness the iOS tests drive).
 | File | Change | Why |
 |---|---|---|
 | `app/build.gradle.kts` | default `applicationId` `app.vela.connect`; `io.nayuki:qrcodegen:1.8.0` | installs beside the original Vela; draws the pairing QR (MIT, pure Java) |
-| `app/src/main/AndroidManifest.xml` | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_ADMIN` (<=30), `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `RECEIVE_BOOT_COMPLETED`, `SYSTEM_ALERT_WINDOW`, optional `bluetooth_le` feature; `ConnectService`, `ConnectBootReceiver` | the BLE receiver, its service, restart after boot, coming to the front |
+| `app/src/main/AndroidManifest.xml` | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT` (stable 0.5.2621 does not declare it), `BLUETOOTH` and `BLUETOOTH_ADMIN` (<=30), `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `RECEIVE_BOOT_COMPLETED`, `SYSTEM_ALERT_WINDOW`, optional `bluetooth_le` feature; `ConnectService`, `ConnectBootReceiver` | the BLE receiver, its service, restart after boot, coming to the front |
 | `app/src/main/java/app/vela/VelaApp.kt` | one line: `ConnectRuntime.init(this)` | restarts the receiver at app start when it is on |
 | `app/src/main/java/app/vela/ui/map/MapViewModel.kt` | one block at the end of the class (`// ---- Vela Connect (fork)`) and four constants at the end of the file | claims a destination, routes with Vela's own directions-link path, auto-start, replaces a drive only after a route to the new place is found, reports the real outcome |
 | `app/src/main/java/app/vela/ui/settings/SettingsRoutes.kt` | `CONNECT` section | the settings page |
