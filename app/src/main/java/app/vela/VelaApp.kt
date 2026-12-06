@@ -68,6 +68,7 @@ class VelaApp : Application(), coil.ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        app.vela.connect.ConnectRuntime.init(this) // Vela Connect (fork): restarts the receiver when it is on
         // A build's own data links (a local test server, -PobfManifestUrl= and the like), before
         // anything fetches. Blank means the compiled default in VelaLinks.
         app.vela.core.config.VelaLinks.compiled = mapOf(

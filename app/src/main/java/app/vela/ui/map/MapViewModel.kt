@@ -11693,8 +11693,79 @@ class MapViewModel @Inject constructor(
         // to an arbitrary address across the surrounding metro, not just the blocks that were on screen.
         const val GEOCODE_PAD_DEG = 0.09
     }
+
+    // ---- Vela Connect (fork): a destination from the paired iPhone ---------------------------
+    // Declared last so every property it touches already exists. The destination goes through
+    // Vela's own directions-link path (openDeepLink) with the Start auto-start armed, so routing,
+    // the route choice and the Start gates are Vela's. A drive already running is only replaced
+    // once a route to the new place has been found. The outcome reported to the phone is read
+    // from Vela's own state: NAV_STARTED only once it is navigating to this point.
+    init {
+        app.vela.connect.ConnectRuntime.navigatingProbe = { _state.value.navigating }
+        viewModelScope.launch {
+            app.vela.connect.ConnectNavigator.pending.collect { r ->
+                if (r != null && app.vela.connect.ConnectNavigator.claim(r)) connectArrive(r)
+            }
+        }
+    }
+
+    private fun connectArrive(r: app.vela.connect.ConnectNavigator.Request) = viewModelScope.launch {
+        val d = r.dest
+        val target = LatLng(d.lat, d.lng)
+        val me = _state.value.myLocation ?: kotlinx.coroutines.withTimeoutOrNull(CONNECT_FIX_WAIT_MS) {
+            _state.first { it.myLocation != null }.myLocation
+        }
+        if (me == null) { r.report(app.vela.connect.proto.AckState.ROUTE_FAILED, "the car has no GPS fix"); return@launch }
+        r.report(app.vela.connect.proto.AckState.ROUTE_STARTED)
+        if (_state.value.navigating) {
+            val (avT, avH, avF) = stickyAvoid()
+            val found = runCatching {
+                kotlinx.coroutines.withTimeoutOrNull(CONNECT_ROUTE_WAIT_MS) { dataSource.directions(me, target, TravelMode.DRIVE, emptyList(), avT, avH, avF) }
+            }
+            if (found.getOrNull().isNullOrEmpty()) {
+                r.report(app.vela.connect.proto.AckState.ROUTE_FAILED, "no route to the new place (${found.exceptionOrNull()?.message ?: "none found"}); the current drive is kept")
+                return@launch
+            }
+            stopNav()
+        }
+        val label = app.vela.connect.ConnectNavigator.label(d)
+        if (r.autoNav) autoStartOnRoute = true
+        val before = routeJob
+        openDeepLink(MapLink(query = label, lat = d.lat, lng = d.lng, directions = true, mode = TravelMode.DRIVE))
+        var routeSeenAt = 0L
+        val started = android.os.SystemClock.elapsedRealtime()
+        while (android.os.SystemClock.elapsedRealtime() - started < CONNECT_ROUTE_WAIT_MS) {
+            kotlinx.coroutines.delay(250)
+            val s = _state.value
+            val toTarget = destination?.let { it.distanceTo(target) < CONNECT_SAME_PLACE_M } == true
+            if (s.navigating && toTarget) { r.report(app.vela.connect.proto.AckState.NAV_STARTED); return@launch }
+            val job = routeJob
+            if (job != null && job !== before && job.isCompleted && toTarget) {
+                if (s.routes.isEmpty()) { r.report(app.vela.connect.proto.AckState.ROUTE_FAILED, s.status ?: "no route found"); return@launch }
+                if (!r.autoNav && s.directionsOpen) { r.report(app.vela.connect.proto.AckState.SHOWN, "auto-navigation is off; tap Start on the car"); return@launch }
+                if (routeSeenAt == 0L) routeSeenAt = android.os.SystemClock.elapsedRealtime()
+                // A route is up but the drive did not start (Vela not on screen, or a Start gate):
+                // the driver has to tap Start.
+                if (android.os.SystemClock.elapsedRealtime() - routeSeenAt > CONNECT_START_WAIT_MS) {
+                    r.report(app.vela.connect.proto.AckState.NEEDS_TAP, "the route is ready; tap Start on the car"); return@launch
+                }
+            }
+            if (!s.directionsOpen && !s.navigating && android.os.SystemClock.elapsedRealtime() - started > CONNECT_START_WAIT_MS) {
+                r.report(app.vela.connect.proto.AckState.ROUTE_FAILED, "directions were closed on the car"); return@launch
+            }
+        }
+        r.report(app.vela.connect.proto.AckState.ROUTE_FAILED, "timed out waiting for a route")
+    }
+
+
 }
 
 /** Smallest absolute angle between two compass bearings, in degrees (0..180). */
 private fun angleDiff(a: Double, b: Double): Double =
     kotlin.math.abs(((a - b + 540.0) % 360.0) - 180.0)
+
+// Vela Connect (fork) limits for MapViewModel.connectArrive.
+private const val CONNECT_FIX_WAIT_MS = 15_000L
+private const val CONNECT_ROUTE_WAIT_MS = 40_000L
+private const val CONNECT_START_WAIT_MS = 8_000L
+private const val CONNECT_SAME_PLACE_M = 60.0

@@ -76,6 +76,9 @@ class SelfUpdater @Inject constructor(
      *  changes), or the newest nightly when that is ahead and holds canary's commit
      *  ([canaryPick]). */
     suspend fun check(installedVersionCode: Int, channel: String = CHANNEL_STABLE): UpdateInfo? = withContext(Dispatchers.IO) {
+        // Vela Connect (fork): upstream's APKs are a different app under another key; never offer
+        // them here. This build updates by installing a newer Vela Connect APK.
+        if (context.packageName != "app.vela") return@withContext null
         val currentVersionCode = legacyCode(installedVersionCode)
         runCatching {
             fun releaseToInfo(o: JSONObject): UpdateInfo? {

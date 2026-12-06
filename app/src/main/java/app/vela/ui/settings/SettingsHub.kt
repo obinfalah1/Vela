@@ -199,6 +199,14 @@ internal fun SettingsHub(
             modifier = rowModifier(SettingsSection.OFFLINE, first = false),
             onClick = { onOpen(SettingsSection.OFFLINE, null) },
         )
+        // Vela Connect (fork): destinations from the paired iPhone.
+        HubRow(
+            icon = SymOutlined.DirectionsCar,
+            title = "Vela Connect",
+            subtitle = "Send destinations from your iPhone over Bluetooth",
+            modifier = rowModifier(SettingsSection.CONNECT, first = false),
+            onClick = { onOpen(SettingsSection.CONNECT, null) },
+        )
         HubRow(
             icon = SymOutlined.Shield,
             title = stringResource(R.string.settings_privacy),
