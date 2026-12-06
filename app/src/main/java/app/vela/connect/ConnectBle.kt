@@ -37,6 +37,10 @@ class ConnectBle(private val context: Context, private val engine: CarEngine, pr
         val RX: UUID = UUID.fromString("a3c87501-8ed3-4bdf-8a39-a01bebede295")
         val TX: UUID = UUID.fromString("a3c87502-8ed3-4bdf-8a39-a01bebede295")
         val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+        /** A link that has not started a session (or a pairing) by then is dropped, so a stranger
+         *  in range cannot keep the paired phone out for long. Pairing and a session start take
+         *  well under a second once connected. */
+        const val UNAUTHENTICATED_HOLD_MS = 6_000L
     }
 
     private val thread = HandlerThread("vela-connect-ble").apply { start() }
@@ -75,10 +79,12 @@ class ConnectBle(private val context: Context, private val engine: CarEngine, pr
 
         fun send(message: ByteArray) = h.post { enqueue(this, message) }
 
-        /** Report a destination's progress to this phone, if it is still connected. */
+        /** Report a destination's progress to the phone on whatever link is open now: after a
+         *  drop and a retry the phone listens on a new link, not the one that delivered it. */
         fun report(msgId: ByteArray, st: AckState, detail: String) = h.post {
-            if (link !== this || !conn.inSession) { engine.record(app.vela.connect.proto.Hex.of(msgId), st, detail); return@post }
-            enqueue(this, conn.ackAndRecord(msgId, st, detail))
+            val target = link?.takeIf { it.conn.inSession }
+            if (target == null) { engine.record(app.vela.connect.proto.Hex.of(msgId), st, detail); return@post }
+            enqueue(target, target.conn.ackAndRecord(msgId, st, detail))
         }
     }
 
@@ -226,7 +232,7 @@ class ConnectBle(private val context: Context, private val engine: CarEngine, pr
                 ConnectLog.i("ble: phone connected")
                 // A link that never authenticates is not allowed to hold the car.
                 val l = link
-                h.postDelayed({ if (link === l && l != null && !l.conn.authenticated && !l.conn.inSession) { ConnectLog.i("ble: idle unauthenticated link closed"); runCatching { server?.cancelConnection(l.device) } } }, 20_000)
+                h.postDelayed({ if (link === l && l != null && !l.conn.authenticated && !l.conn.inSession) { ConnectLog.i("ble: idle unauthenticated link closed"); runCatching { server?.cancelConnection(l.device) } } }, UNAUTHENTICATED_HOLD_MS)
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 if (link?.device == device) {
                     link = null

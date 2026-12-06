@@ -34,6 +34,8 @@ copy of `../protocol/test-vectors.json`.
 | `ConnectSettingsScreen.kt` | Settings > Vela Connect |
 | `DebugInject.kt` | debug builds only: inject a destination with `adb` for emulator tests |
 
+Build: `.github/workflows/vela-connect.yml` (tests and the APK on GitHub Actions; never publishes).
+
 Tests: `app/src/test/java/app/vela/connect/proto/ProtocolTest.kt` (vectors and security rules)
 and `InteropCar.kt` (stdin/stdout harness the iOS tests drive).
 
